@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: event-generator
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      # Values are JSON from Spring Boot's ObjectMapper, without Java type headers (see EventGeneratorApplication).
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fraud
+    username: fraud
+    password: fraud-local-only
+    hikari:
+      initialization-fail-timeout: -1   # start even if Postgres is down; the seeder warns instead
+
+generator:
+  enabled: true
+  interval-ms: 200          # about 5 events a second
+  seed: 42
+  accounts: 500
+  fraud-rate: 0.03          # about 3% of payments belong to an injected fraud pattern
+  dormant-share: 0.05
+  domestic-only-share: 0.6
+  structuring-threshold: 50000
+  seed-accounts: true
+
+logging:
+  level:
+    org.apache.kafka: WARN
